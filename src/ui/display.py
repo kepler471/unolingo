@@ -3,9 +3,9 @@ from rich.panel import Panel
 from rich.table import Table
 from rich.text import Text
 from rich.layout import Layout
-from rich.prompt import Prompt
 from rich.progress import Progress, BarColumn, TextColumn
 from typing import Optional, List, Tuple, Dict, Any
+import click
 
 from src.models.word import DictionaryEntry
 from src.models.flashcard import FlashCard, ReviewRating
@@ -79,7 +79,49 @@ class Display:
         
         self.console.print(Panel(table, title=title, border_style="blue"))
     
-    def get_input(self, prompt: str = "Enter your choice") -> str:
+    def show_hotkey_prompt(self, message: str) -> None:
+        """Display a message showing available hotkeys."""
+        self.console.print(f"[cyan]{message}[/cyan]")
+    
+    def wait_for_key(self, valid_keys: List[str]) -> str:
+        """
+        Wait for user to press one of the valid keys.
+        
+        Args:
+            valid_keys: List of valid key characters
+            
+        Returns:
+            The pressed key (normalized)
+        """
+        valid_keys_lower = [k.lower() for k in valid_keys]
+        
+        while True:
+            try:
+                key = click.getchar().lower()
+                
+                # Handle special keys
+                if key == ' ':
+                    key = 'space'
+                elif key == '\x1b':  # ESC
+                    key = 'esc'
+                elif key == '\r' or key == '\n':  # Enter
+                    key = 'enter'
+                elif key == '\x03':  # Ctrl+C
+                    raise KeyboardInterrupt
+                
+                # Check if key is valid
+                if key in valid_keys_lower:
+                    return key
+                    
+            except KeyboardInterrupt:
+                raise
+            except Exception:
+                # Handle any other key input errors
+                continue
+    
+    def get_input_text(self, prompt: str) -> str:
+        """Get text input (for secondary menu features that need text)."""
+        from rich.prompt import Prompt
         return Prompt.ask(f"[cyan]{prompt}[/cyan]")
     
     def show_error(self, message: str) -> None:
@@ -316,9 +358,9 @@ class Display:
     
     def show_next_review_info(self, card: FlashCard) -> None:
         """Show when the card will be reviewed next."""
-        from datetime import datetime
+        from datetime import datetime, timezone
         
-        now = datetime.now()
+        now = datetime.now(timezone.utc)
         delta = card.due - now
         
         if delta.days == 0:

@@ -60,19 +60,17 @@ class GreekTutorApp:
         self.display.show_flashcard_front(card)
         
         # Wait for user to reveal answer
-        while True:
-            user_input = self.display.get_input("Press [SPACE] to reveal answer, [s] for menu, [q] to quit").strip().lower()
-            
-            if user_input == '' or user_input == 'space':
-                break
-            elif user_input == 's':
-                self.in_secondary_menu = True
-                return
-            elif user_input == 'q':
-                self.quit()
-                return
-            else:
-                self.display.show_error("Press SPACE to reveal, 's' for menu, or 'q' to quit")
+        self.display.show_hotkey_prompt("Press [SPACE] to reveal • [S] Menu • [Q] Quit")
+        key = self.display.wait_for_key(['space', 's', 'q'])
+        
+        if key == 'space':
+            pass  # Continue to show answer
+        elif key == 's':
+            self.in_secondary_menu = True
+            return
+        elif key == 'q':
+            self.quit()
+            return
         
         # Show answer and get rating
         self.display.show_flashcard_back(card)
@@ -108,27 +106,23 @@ class GreekTutorApp:
     
     def get_user_rating(self) -> Optional[ReviewRating]:
         """Get user's rating for the current card."""
-        while True:
-            rating_input = self.display.get_input(
-                "Rate your recall: [1] Again [2] Hard [3] Good [4] Easy [s] Menu [q] Quit"
-            ).strip().lower()
-            
-            if rating_input == '1':
-                return ReviewRating.AGAIN
-            elif rating_input == '2':
-                return ReviewRating.HARD
-            elif rating_input == '3':
-                return ReviewRating.GOOD
-            elif rating_input == '4':
-                return ReviewRating.EASY
-            elif rating_input == 's':
-                self.in_secondary_menu = True
-                return None
-            elif rating_input == 'q':
-                self.quit()
-                return None
-            else:
-                self.display.show_error("Please enter 1, 2, 3, 4, 's', or 'q'")
+        self.display.show_hotkey_prompt("Rate: [1] Again • [2] Hard • [3] Good • [4] Easy • [S] Menu • [Q] Quit")
+        key = self.display.wait_for_key(['1', '2', '3', '4', 's', 'q'])
+        
+        if key == '1':
+            return ReviewRating.AGAIN
+        elif key == '2':
+            return ReviewRating.HARD
+        elif key == '3':
+            return ReviewRating.GOOD
+        elif key == '4':
+            return ReviewRating.EASY
+        elif key == 's':
+            self.in_secondary_menu = True
+            return None
+        elif key == 'q':
+            self.quit()
+            return None
     
     def handle_secondary_menu(self) -> None:
         """Handle the secondary menu for lookup/search features."""
@@ -139,22 +133,21 @@ class GreekTutorApp:
             ("ESC", "Back to learning")
         ]
         self.display.show_menu(options, title="Secondary Menu")
+        self.display.show_hotkey_prompt("Choose: [1] Lookup • [2] Search • [3] Stats • [ESC] Back")
         
-        choice = self.display.get_input().strip().lower()
+        choice = self.display.wait_for_key(['1', '2', '3', 'esc'])
         
-        if choice == '1' or choice == 'l':
+        if choice == '1':
             self.lookup_word_interactive()
-        elif choice == '2' or choice == 's':
+        elif choice == '2':
             self.search_words_interactive()
-        elif choice == '3' or choice == 'st':
+        elif choice == '3':
             self.show_simple_statistics()
-        elif choice == '' or choice == 'esc' or choice == 'escape':
+        elif choice == 'esc':
             self.in_secondary_menu = False
-        else:
-            self.display.show_error("Invalid choice. Try again.")
     
     def lookup_word_interactive(self) -> None:
-        word = self.display.get_input("Enter word to look up")
+        word = self.display.get_input_text("Enter word to look up")
         if not word:
             return
         
@@ -184,11 +177,11 @@ class GreekTutorApp:
                     self.display.console.print(f"  • {w}", style="green")
     
     def search_words_interactive(self) -> None:
-        pattern = self.display.get_input("Enter search pattern (prefix or regex)")
+        pattern = self.display.get_input_text("Enter search pattern (prefix or regex)")
         if not pattern:
             return
         
-        language_choice = self.display.get_input("Search in (1) Greek, (2) English, (3) Both").strip()
+        language_choice = self.display.get_input_text("Search in (1) Greek, (2) English, (3) Both").strip()
         
         if language_choice == "1":
             language = "greek"

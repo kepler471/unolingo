@@ -39,7 +39,7 @@ class SpacedRepetitionService:
         
         # Update our card with new FSRS state
         updated_card = self._from_fsrs_card(updated_fsrs_card, card)
-        updated_card.last_review = datetime.now()
+        updated_card.last_review = datetime.now(timezone.utc)
         
         # Create review log
         review_log = ReviewLog(

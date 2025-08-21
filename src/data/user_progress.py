@@ -5,7 +5,7 @@ User progress database management using SQLite.
 import sqlite3
 from pathlib import Path
 from typing import List, Optional
-from datetime import datetime, timedelta
+from datetime import datetime, timedelta, timezone
 
 from src.models.flashcard import FlashCard, ReviewLog
 
@@ -132,7 +132,7 @@ class UserProgressDatabase:
     
     def load_due_cards(self) -> List[FlashCard]:
         """Load all cards that are due for review."""
-        now = datetime.now().isoformat()
+        now = datetime.now(timezone.utc).isoformat()
         with sqlite3.connect(self.db_path) as conn:
             conn.row_factory = sqlite3.Row
             cursor = conn.execute("""

@@ -75,21 +75,24 @@ class FlashCard:
     @property
     def is_due(self) -> bool:
         """Check if this card is due for review."""
-        return datetime.now() >= self.due
+        now = datetime.now(timezone.utc)
+        return now >= self.due
     
     @property
     def is_overdue(self) -> bool:
         """Check if this card is overdue for review."""
         if self.state == CardState.NEW:
             return False
-        return datetime.now() > self.due
+        now = datetime.now(timezone.utc)
+        return now > self.due
     
     @property
     def overdue_hours(self) -> float:
         """How many hours overdue this card is."""
         if not self.is_overdue:
             return 0.0
-        delta = datetime.now() - self.due
+        now = datetime.now(timezone.utc)
+        delta = now - self.due
         return delta.total_seconds() / 3600
     
     def to_dict(self) -> dict:
