@@ -1,0 +1,22 @@
+# Python-generated files
+__pycache__/
+*.py[oc]
+build/
+dist/
+wheels/
+*.egg-info
+
+# Virtual environments
+.venv
+
+# macOS system files
+.DS_Store
+
+# User data (personal progress and custom lists)
+data/user_progress.db
+data/frequency_lists/user_generated/
+
+# Large dictionary files (can be re-downloaded/regenerated)
+data/*.tar.xz
+data/ell-eng/
+data/eng-ell/

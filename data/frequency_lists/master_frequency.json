@@ -1,0 +1,662 @@
+{
+  "corpus_name": "sample_greek_frequency",
+  "language": "greek",
+  "total_words": 10000,
+  "unique_words": 109,
+  "frequencies": [
+    {
+      "word": "και",
+      "count": 250,
+      "frequency": 2.5,
+      "rank": 1
+    },
+    {
+      "word": "ο",
+      "count": 220,
+      "frequency": 2.2,
+      "rank": 2
+    },
+    {
+      "word": "η",
+      "count": 180,
+      "frequency": 1.8,
+      "rank": 3
+    },
+    {
+      "word": "το",
+      "count": 150,
+      "frequency": 1.5,
+      "rank": 4
+    },
+    {
+      "word": "στη",
+      "count": 120,
+      "frequency": 1.2,
+      "rank": 5
+    },
+    {
+      "word": "για",
+      "count": 110,
+      "frequency": 1.1,
+      "rank": 6
+    },
+    {
+      "word": "με",
+      "count": 100,
+      "frequency": 1.0,
+      "rank": 7
+    },
+    {
+      "word": "από",
+      "count": 90,
+      "frequency": 0.9,
+      "rank": 8
+    },
+    {
+      "word": "που",
+      "count": 80,
+      "frequency": 0.8,
+      "rank": 9
+    },
+    {
+      "word": "στο",
+      "count": 69,
+      "frequency": 0.7,
+      "rank": 10
+    },
+    {
+      "word": "οι",
+      "count": 69,
+      "frequency": 0.7,
+      "rank": 11
+    },
+    {
+      "word": "σε",
+      "count": 60,
+      "frequency": 0.6,
+      "rank": 12
+    },
+    {
+      "word": "είναι",
+      "count": 60,
+      "frequency": 0.6,
+      "rank": 13
+    },
+    {
+      "word": "στην",
+      "count": 50,
+      "frequency": 0.5,
+      "rank": 14
+    },
+    {
+      "word": "των",
+      "count": 50,
+      "frequency": 0.5,
+      "rank": 15
+    },
+    {
+      "word": "τα",
+      "count": 50,
+      "frequency": 0.5,
+      "rank": 16
+    },
+    {
+      "word": "να",
+      "count": 40,
+      "frequency": 0.4,
+      "rank": 17
+    },
+    {
+      "word": "του",
+      "count": 40,
+      "frequency": 0.4,
+      "rank": 18
+    },
+    {
+      "word": "της",
+      "count": 40,
+      "frequency": 0.4,
+      "rank": 19
+    },
+    {
+      "word": "θα",
+      "count": 40,
+      "frequency": 0.4,
+      "rank": 20
+    },
+    {
+      "word": "ότι",
+      "count": 30,
+      "frequency": 0.3,
+      "rank": 21
+    },
+    {
+      "word": "αυτό",
+      "count": 30,
+      "frequency": 0.3,
+      "rank": 22
+    },
+    {
+      "word": "ως",
+      "count": 30,
+      "frequency": 0.3,
+      "rank": 23
+    },
+    {
+      "word": "έχει",
+      "count": 30,
+      "frequency": 0.3,
+      "rank": 24
+    },
+    {
+      "word": "όλα",
+      "count": 30,
+      "frequency": 0.3,
+      "rank": 25
+    },
+    {
+      "word": "μια",
+      "count": 30,
+      "frequency": 0.3,
+      "rank": 26
+    },
+    {
+      "word": "δεν",
+      "count": 30,
+      "frequency": 0.3,
+      "rank": 27
+    },
+    {
+      "word": "έναν",
+      "count": 20,
+      "frequency": 0.2,
+      "rank": 28
+    },
+    {
+      "word": "τον",
+      "count": 20,
+      "frequency": 0.2,
+      "rank": 29
+    },
+    {
+      "word": "την",
+      "count": 20,
+      "frequency": 0.2,
+      "rank": 30
+    },
+    {
+      "word": "αλλά",
+      "count": 20,
+      "frequency": 0.2,
+      "rank": 31
+    },
+    {
+      "word": "ή",
+      "count": 20,
+      "frequency": 0.2,
+      "rank": 32
+    },
+    {
+      "word": "κι",
+      "count": 20,
+      "frequency": 0.2,
+      "rank": 33
+    },
+    {
+      "word": "μας",
+      "count": 20,
+      "frequency": 0.2,
+      "rank": 34
+    },
+    {
+      "word": "τους",
+      "count": 20,
+      "frequency": 0.2,
+      "rank": 35
+    },
+    {
+      "word": "μόνο",
+      "count": 20,
+      "frequency": 0.2,
+      "rank": 36
+    },
+    {
+      "word": "ένα",
+      "count": 20,
+      "frequency": 0.2,
+      "rank": 37
+    },
+    {
+      "word": "όταν",
+      "count": 20,
+      "frequency": 0.2,
+      "rank": 38
+    },
+    {
+      "word": "πως",
+      "count": 20,
+      "frequency": 0.2,
+      "rank": 39
+    },
+    {
+      "word": "μετά",
+      "count": 20,
+      "frequency": 0.2,
+      "rank": 40
+    },
+    {
+      "word": "πρώτη",
+      "count": 15,
+      "frequency": 0.15,
+      "rank": 41
+    },
+    {
+      "word": "χρόνια",
+      "count": 15,
+      "frequency": 0.15,
+      "rank": 42
+    },
+    {
+      "word": "ελληνικά",
+      "count": 15,
+      "frequency": 0.15,
+      "rank": 43
+    },
+    {
+      "word": "εγώ",
+      "count": 15,
+      "frequency": 0.15,
+      "rank": 44
+    },
+    {
+      "word": "εσύ",
+      "count": 15,
+      "frequency": 0.15,
+      "rank": 45
+    },
+    {
+      "word": "μπορεί",
+      "count": 15,
+      "frequency": 0.15,
+      "rank": 46
+    },
+    {
+      "word": "νέα",
+      "count": 15,
+      "frequency": 0.15,
+      "rank": 47
+    },
+    {
+      "word": "λόγω",
+      "count": 15,
+      "frequency": 0.15,
+      "rank": 48
+    },
+    {
+      "word": "γιατί",
+      "count": 15,
+      "frequency": 0.15,
+      "rank": 49
+    },
+    {
+      "word": "πολύ",
+      "count": 15,
+      "frequency": 0.15,
+      "rank": 50
+    },
+    {
+      "word": "κόσμο",
+      "count": 14,
+      "frequency": 0.14,
+      "rank": 51
+    },
+    {
+      "word": "νερό",
+      "count": 14,
+      "frequency": 0.14,
+      "rank": 52
+    },
+    {
+      "word": "φως",
+      "count": 14,
+      "frequency": 0.14,
+      "rank": 53
+    },
+    {
+      "word": "καλά",
+      "count": 14,
+      "frequency": 0.14,
+      "rank": 54
+    },
+    {
+      "word": "ζωή",
+      "count": 14,
+      "frequency": 0.14,
+      "rank": 55
+    },
+    {
+      "word": "γη",
+      "count": 14,
+      "frequency": 0.14,
+      "rank": 56
+    },
+    {
+      "word": "άνθρωπος",
+      "count": 13,
+      "frequency": 0.13,
+      "rank": 57
+    },
+    {
+      "word": "δουλειά",
+      "count": 13,
+      "frequency": 0.13,
+      "rank": 58
+    },
+    {
+      "word": "σπίτι",
+      "count": 13,
+      "frequency": 0.13,
+      "rank": 59
+    },
+    {
+      "word": "οικογένεια",
+      "count": 13,
+      "frequency": 0.13,
+      "rank": 60
+    },
+    {
+      "word": "παιδί",
+      "count": 13,
+      "frequency": 0.13,
+      "rank": 61
+    },
+    {
+      "word": "γυναίκα",
+      "count": 13,
+      "frequency": 0.13,
+      "rank": 62
+    },
+    {
+      "word": "άνδρας",
+      "count": 13,
+      "frequency": 0.13,
+      "rank": 63
+    },
+    {
+      "word": "φίλος",
+      "count": 11,
+      "frequency": 0.12,
+      "rank": 64
+    },
+    {
+      "word": "σχολείο",
+      "count": 11,
+      "frequency": 0.12,
+      "rank": 65
+    },
+    {
+      "word": "μάθημα",
+      "count": 11,
+      "frequency": 0.12,
+      "rank": 66
+    },
+    {
+      "word": "βιβλίο",
+      "count": 11,
+      "frequency": 0.12,
+      "rank": 67
+    },
+    {
+      "word": "φαγητό",
+      "count": 11,
+      "frequency": 0.12,
+      "rank": 68
+    },
+    {
+      "word": "χρήματα",
+      "count": 11,
+      "frequency": 0.12,
+      "rank": 69
+    },
+    {
+      "word": "χρόνος",
+      "count": 11,
+      "frequency": 0.12,
+      "rank": 70
+    },
+    {
+      "word": "μέρα",
+      "count": 11,
+      "frequency": 0.12,
+      "rank": 71
+    },
+    {
+      "word": "νύχτα",
+      "count": 11,
+      "frequency": 0.11,
+      "rank": 72
+    },
+    {
+      "word": "πρωί",
+      "count": 11,
+      "frequency": 0.11,
+      "rank": 73
+    },
+    {
+      "word": "απόγευμα",
+      "count": 11,
+      "frequency": 0.11,
+      "rank": 74
+    },
+    {
+      "word": "καφές",
+      "count": 11,
+      "frequency": 0.11,
+      "rank": 75
+    },
+    {
+      "word": "τσάι",
+      "count": 11,
+      "frequency": 0.11,
+      "rank": 76
+    },
+    {
+      "word": "αυτοκίνητο",
+      "count": 11,
+      "frequency": 0.11,
+      "rank": 77
+    },
+    {
+      "word": "δρόμος",
+      "count": 11,
+      "frequency": 0.11,
+      "rank": 78
+    },
+    {
+      "word": "πόλη",
+      "count": 11,
+      "frequency": 0.11,
+      "rank": 79
+    },
+    {
+      "word": "χωριό",
+      "count": 10,
+      "frequency": 0.1,
+      "rank": 80
+    },
+    {
+      "word": "θάλασσα",
+      "count": 10,
+      "frequency": 0.1,
+      "rank": 81
+    },
+    {
+      "word": "βουνό",
+      "count": 10,
+      "frequency": 0.1,
+      "rank": 82
+    },
+    {
+      "word": "ποτάμι",
+      "count": 10,
+      "frequency": 0.1,
+      "rank": 83
+    },
+    {
+      "word": "δέντρο",
+      "count": 10,
+      "frequency": 0.1,
+      "rank": 84
+    },
+    {
+      "word": "λουλούδι",
+      "count": 10,
+      "frequency": 0.1,
+      "rank": 85
+    },
+    {
+      "word": "μουσική",
+      "count": 10,
+      "frequency": 0.1,
+      "rank": 86
+    },
+    {
+      "word": "τραγούδι",
+      "count": 10,
+      "frequency": 0.1,
+      "rank": 87
+    },
+    {
+      "word": "χορός",
+      "count": 9,
+      "frequency": 0.09,
+      "rank": 88
+    },
+    {
+      "word": "κινηματογράφος",
+      "count": 9,
+      "frequency": 0.09,
+      "rank": 89
+    },
+    {
+      "word": "τηλεόραση",
+      "count": 9,
+      "frequency": 0.09,
+      "rank": 90
+    },
+    {
+      "word": "υπολογιστής",
+      "count": 9,
+      "frequency": 0.09,
+      "rank": 91
+    },
+    {
+      "word": "τηλέφωνο",
+      "count": 9,
+      "frequency": 0.09,
+      "rank": 92
+    },
+    {
+      "word": "διαδίκτυο",
+      "count": 9,
+      "frequency": 0.09,
+      "rank": 93
+    },
+    {
+      "word": "ειδήσεις",
+      "count": 9,
+      "frequency": 0.09,
+      "rank": 94
+    },
+    {
+      "word": "εφημερίδα",
+      "count": 9,
+      "frequency": 0.09,
+      "rank": 95
+    },
+    {
+      "word": "περιοδικό",
+      "count": 8,
+      "frequency": 0.08,
+      "rank": 96
+    },
+    {
+      "word": "γιατρός",
+      "count": 8,
+      "frequency": 0.08,
+      "rank": 97
+    },
+    {
+      "word": "νοσοκομείο",
+      "count": 8,
+      "frequency": 0.08,
+      "rank": 98
+    },
+    {
+      "word": "υγεία",
+      "count": 8,
+      "frequency": 0.08,
+      "rank": 99
+    },
+    {
+      "word": "ασθένεια",
+      "count": 8,
+      "frequency": 0.08,
+      "rank": 100
+    },
+    {
+      "word": "φάρμακο",
+      "count": 8,
+      "frequency": 0.08,
+      "rank": 101
+    },
+    {
+      "word": "αθλητισμός",
+      "count": 8,
+      "frequency": 0.08,
+      "rank": 102
+    },
+    {
+      "word": "παιχνίδι",
+      "count": 8,
+      "frequency": 0.08,
+      "rank": 103
+    },
+    {
+      "word": "διακοπές",
+      "count": 8,
+      "frequency": 0.08,
+      "rank": 104
+    },
+    {
+      "word": "ταξίδι",
+      "count": 8,
+      "frequency": 0.08,
+      "rank": 105
+    },
+    {
+      "word": "αεροπλάνο",
+      "count": 7,
+      "frequency": 0.07,
+      "rank": 106
+    },
+    {
+      "word": "καράβι",
+      "count": 7,
+      "frequency": 0.07,
+      "rank": 107
+    },
+    {
+      "word": "τρένο",
+      "count": 7,
+      "frequency": 0.07,
+      "rank": 108
+    },
+    {
+      "word": "λεωφορείο",
+      "count": 7,
+      "frequency": 0.07,
+      "rank": 109
+    }
+  ]
+}
