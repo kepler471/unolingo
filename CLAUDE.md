@@ -109,9 +109,97 @@ mypy src/
 
 See `FREQUENCY_LEARNING_PLAN.md` for detailed implementation history.
 
-## Data Structures
+## Data Architecture
 
-### Dictionary Entry
+### Data Sources and Storage
+
+**Raw Data Sources:**
+- **FreeDict Dictionaries**: 39,031 Greek-English + 20,973 English-Greek entries
+- **StarDict Format**: Original binary format (`.idx.gz`, `.dict.dz`)
+- **Sample Frequency Data**: 109 most common Greek words with percentages
+
+**Processed Data:**
+- **JSON Dictionaries**: Fast-lookup parsed dictionaries
+- **SQLite Database**: User progress and FSRS state
+- **Frequency Lists**: Corpus-based word rankings
+
+### Data Flow Pipeline
+
+```
+StarDict Files → parse_dictionaries.py → JSON Files → DictionaryManager
+                                                   ↓
+Frequency Data → CorpusAnalyzer → master_frequency.json → FrequencyVocabularyService
+                                                         ↓
+                                          CardQueueService → SQLite Database
+```
+
+### Sample Data Formats
+
+**StarDict Dictionary Entry (Raw HTML):**
+```html
+<div>/<font color="gray">ce</font>/, /<font color="gray">ˈce</font>/<br>
+<ol><li><div>and</div></li><li><div>both</div></li></ol></div>
+```
+
+**Parsed Dictionary Entry:**
+```python
+DictionaryEntry(
+    word="και",
+    definition="and, both",
+    meanings=["and", "both"],
+    pronunciation="ce ˈce",
+    grammatical_info=""
+)
+```
+
+**Frequency Data Format:**
+```json
+{
+  "corpus_name": "sample_greek_frequency",
+  "total_words": 10000,
+  "unique_words": 109,
+  "frequencies": [
+    {"word": "και", "count": 250, "frequency": 2.5, "rank": 1},
+    {"word": "ο", "count": 220, "frequency": 2.2, "rank": 2}
+  ]
+}
+```
+
+**SQLite Card Record:**
+```sql
+card_id: "και_greek_to_english"
+word: "και"
+translation: "and"
+direction: "greek_to_english"
+frequency_rank: 1
+due: "2025-08-21T16:30:00.000Z"
+state: "Learning"
+```
+
+### Data Locations
+
+```
+data/
+├── ell-eng/              # Raw StarDict Greek→English (748KB)
+├── eng-ell/              # Raw StarDict English→Greek (387KB)
+├── greek_to_english.json # Parsed dictionary (6.4MB)
+├── english_to_greek.json # Parsed dictionary (1.2MB)
+├── frequency_lists/
+│   └── master_frequency.json # Word frequency rankings (11KB)
+└── user_progress.db      # SQLite database (64KB+)
+```
+
+### Enhanced Dictionary Processing
+
+The app now includes advanced HTML parsing that extracts:
+- **Multiple meanings**: "and, both" instead of "andboth"
+- **Pronunciation guides**: "ce ˈce" from gray font tags
+- **Grammatical information**: Part-of-speech from green font tags
+- **Clean translations**: Separates Greek descriptions from English meanings
+
+## Data Models
+
+### Enhanced Dictionary Entry
 ```python
 @dataclass
 class DictionaryEntry:
@@ -119,6 +207,14 @@ class DictionaryEntry:
     definition: str
     language: Literal["greek", "english"]
     usage_examples: list[str] = field(default_factory=list)
+    meanings: list[str] = field(default_factory=list)
+    grammatical_info: str = ""
+    pronunciation: str = ""
+    
+    @property
+    def primary_meaning(self) -> str:
+        """Get the primary/main meaning for flashcard display."""
+        return self.meanings[0] if self.meanings else self.definition
 ```
 
 ### Flashcard Model
@@ -144,8 +240,9 @@ class FlashCard:
 - `pystardict>=0.8` - StarDict format parsing
 - `rich>=13.7.0` - Terminal UI components
 - `fsrs>=4.0.0` - FSRS spaced repetition algorithm
-- `click>=8.1.7` - Command-line interface (planned)
+- `click>=8.1.7` - Command-line interface and direct hotkey input
 - `pydantic>=2.5.0` - Data validation (planned)
+- `beautifulsoup4>=4.12.0` - HTML parsing for enhanced dictionary processing
 
 ## Testing Strategy
 - Unit tests for all service layer functions
