@@ -10,4 +10,5 @@ dependencies = [
     "click>=8.1.7",
     "pydantic>=2.5.0",
     "fsrs>=4.0.0",
+    "beautifulsoup4>=4.12.0",
 ]

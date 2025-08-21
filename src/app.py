@@ -14,8 +14,8 @@ from src.ui.display import Display
 
 class GreekTutorApp:
     def __init__(self):
-        self.display = Display()
         self.dictionary_manager = DictionaryManager()
+        self.display = Display(self.dictionary_manager)
         self.lookup_service = LookupService(self.dictionary_manager)
         self.frequency_service = FrequencyVocabularyService()
         self.db = UserProgressDatabase()

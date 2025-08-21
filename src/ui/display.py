@@ -12,8 +12,9 @@ from src.models.flashcard import FlashCard, ReviewRating
 
 
 class Display:
-    def __init__(self):
+    def __init__(self, dictionary_manager=None):
         self.console = Console()
+        self.dictionary_manager = dictionary_manager
     
     def clear(self) -> None:
         self.console.clear()
@@ -323,7 +324,34 @@ class Display:
         content = Text()
         content.append(card.front_text, style=front_style)
         content.append("  =  ", style="dim")
-        content.append(card.back_text, style=back_style)
+        
+        # Try to get fresh dictionary lookup for better translation
+        dict_entry = None
+        display_translation = card.back_text
+        
+        if self.dictionary_manager:
+            if card.direction == "greek_to_english":
+                dict_entry = self.dictionary_manager.lookup_greek(card.word)
+            else:
+                dict_entry = self.dictionary_manager.lookup_english(card.translation)
+            
+            if dict_entry and dict_entry.primary_meaning:
+                display_translation = dict_entry.primary_meaning
+        
+        content.append(display_translation, style=back_style)
+        
+        # Show enhanced dictionary information
+        if dict_entry:
+            if len(dict_entry.meanings) > 1:
+                content.append("\n\nAll meanings:", style="dim")
+                for i, meaning in enumerate(dict_entry.meanings[:4]):  # Show up to 4 meanings
+                    content.append(f"\n  {i+1}. {meaning}", style="white")
+            
+            if dict_entry.grammatical_info:
+                content.append(f"\n\nGrammar: {dict_entry.grammatical_info}", style="cyan")
+            
+            if dict_entry.pronunciation:
+                content.append(f"\nPronunciation: {dict_entry.pronunciation}", style="yellow")
         
         # Add frequency info
         content.append(f"\n\nFrequency #{card.frequency_rank}", style="dim")

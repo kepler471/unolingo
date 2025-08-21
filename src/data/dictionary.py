@@ -49,10 +49,14 @@ class DictionaryManager:
         definition = self.greek_to_english.get(word)
         
         if definition:
+            parsed = self._parse_definition(definition)
             return DictionaryEntry(
                 word=word,
                 definition=self._clean_definition(definition),
-                language="greek"
+                language="greek",
+                meanings=parsed['meanings'],
+                grammatical_info=parsed['grammatical_info'],
+                pronunciation=parsed['pronunciation']
             )
         return None
     
@@ -61,10 +65,14 @@ class DictionaryManager:
         definition = self.english_to_greek.get(word)
         
         if definition:
+            parsed = self._parse_definition(definition)
             return DictionaryEntry(
                 word=word,
                 definition=self._clean_definition(definition),
-                language="english"
+                language="english",
+                meanings=parsed['meanings'],
+                grammatical_info=parsed['grammatical_info'],
+                pronunciation=parsed['pronunciation']
             )
         return None
     
@@ -111,7 +119,92 @@ class DictionaryManager:
         return None
     
     @staticmethod
+    def _parse_definition(definition: str) -> dict:
+        """
+        Parse HTML definition and extract meaningful information.
+        
+        Returns:
+            dict with 'meanings', 'grammatical_info', 'pronunciation'
+        """
+        from bs4 import BeautifulSoup
+        import re
+        
+        try:
+            soup = BeautifulSoup(definition, 'html.parser')
+        except Exception:
+            # Fallback to simple cleaning if BeautifulSoup fails
+            return {
+                'meanings': [re.sub(r'<[^>]+>', '', definition).strip()],
+                'grammatical_info': '',
+                'pronunciation': ''
+            }
+        
+        meanings = []
+        grammatical_info = ''
+        pronunciation = ''
+        
+        # Extract pronunciation (gray text)
+        pronunc_elements = soup.find_all('font', {'color': 'gray'})
+        if pronunc_elements:
+            pronunciation = ' '.join([p.get_text().strip() for p in pronunc_elements])
+        
+        # Extract grammatical info (green text or Greek description before English)
+        grammar_elements = soup.find_all('font', {'class': 'grammar'}) or soup.find_all('font', {'color': 'green'})
+        if grammar_elements:
+            grammatical_info = ' '.join([g.get_text().strip() for g in grammar_elements])
+        
+        # Extract meanings from ordered/unordered lists
+        list_items = soup.find_all('li')
+        if list_items:
+            for li in list_items:
+                meaning = li.get_text().strip()
+                # Filter out Greek text (contains Greek characters)
+                if meaning and not re.search(r'[α-ωΑ-Ω]', meaning):
+                    meanings.append(meaning)
+        
+        # If no list items found, try to extract direct text
+        if not meanings:
+            # Look for direct div tags with English content
+            divs = soup.find_all('div')
+            for div in divs:
+                div_text = div.get_text().strip()
+                # Look for short English words/phrases (likely translations)
+                if (div_text and 
+                    not re.search(r'[α-ωΑ-Ω]', div_text) and 
+                    len(div_text) <= 50 and  # Short translations
+                    len(div_text.split()) <= 5):  # Few words
+                    meanings.append(div_text)
+            
+            # If still no meanings, fallback to full text parsing
+            if not meanings:
+                # Remove script/style elements
+                for script in soup(["script", "style"]):
+                    script.decompose()
+                
+                text = soup.get_text()
+                # Split by common separators and filter English text
+                parts = re.split(r'[,;]|\n', text)
+                for part in parts:
+                    clean_part = part.strip()
+                    if clean_part and not re.search(r'[α-ωΑ-Ω]', clean_part) and len(clean_part) > 1:
+                        meanings.append(clean_part)
+        
+        # If still no meanings, fall back to simple cleaning
+        if not meanings:
+            clean_text = re.sub(r'<[^>]+>', '', definition).strip()
+            meanings = [clean_text] if clean_text else ['(no translation found)']
+        
+        # Clean up meanings
+        meanings = [m for m in meanings[:5] if m.strip()]  # Limit to 5 meanings
+        
+        return {
+            'meanings': meanings,
+            'grammatical_info': grammatical_info,
+            'pronunciation': pronunciation
+        }
+    
+    @staticmethod
     def _clean_definition(definition: str) -> str:
-        definition = re.sub(r'<[^>]+>', '', definition)
-        definition = re.sub(r'\s+', ' ', definition)
-        return definition.strip()
+        """Legacy method for backwards compatibility."""
+        parsed = DictionaryManager._parse_definition(definition)
+        return ', '.join(parsed['meanings'])

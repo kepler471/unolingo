@@ -71,7 +71,7 @@ class CardQueueService:
         # Create new cards for this word
         greek_to_english, english_to_greek = FlashCard.create_new_cards(
             word=word_freq.word,
-            translation=dict_entry.definition,
+            translation=dict_entry.primary_meaning,
             frequency_rank=next_rank
         )
         
@@ -105,7 +105,7 @@ class CardQueueService:
                 # Found a good word, create cards
                 greek_to_english, english_to_greek = FlashCard.create_new_cards(
                     word=word_freq.word,
-                    translation=dict_entry.definition,
+                    translation=dict_entry.primary_meaning,
                     frequency_rank=rank
                 )
                 
