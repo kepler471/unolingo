@@ -157,22 +157,37 @@ class DictionaryManager:
         list_items = soup.find_all('li')
         if list_items:
             for li in list_items:
-                meaning = li.get_text().strip()
-                # Filter out Greek text (contains Greek characters)
-                if meaning and not re.search(r'[α-ωΑ-Ω]', meaning):
-                    meanings.append(meaning)
+                # First, try to find direct div children (most specific)
+                divs_in_li = li.find_all('div', recursive=False)
+                if divs_in_li:
+                    for div in divs_in_li:
+                        meaning = div.get_text().strip()
+                        if meaning and not re.search(r'[α-ωΑ-Ω]', meaning):
+                            meanings.append(meaning)
+                else:
+                    # If no direct divs, check if this li has no nested lists
+                    if not li.find('ol') and not li.find('ul'):
+                        meaning = li.get_text().strip()
+                        # Filter out Greek text (contains Greek characters)
+                        if meaning and not re.search(r'[α-ωΑ-Ω]', meaning):
+                            meanings.append(meaning)
         
         # If no list items found, try to extract direct text
         if not meanings:
-            # Look for direct div tags with English content
+            # Look for direct div tags with English content, excluding the root div
             divs = soup.find_all('div')
             for div in divs:
+                # Skip if this div contains other divs (it's a container)
+                if div.find('div'):
+                    continue
+                    
                 div_text = div.get_text().strip()
                 # Look for short English words/phrases (likely translations)
                 if (div_text and 
                     not re.search(r'[α-ωΑ-Ω]', div_text) and 
                     len(div_text) <= 50 and  # Short translations
-                    len(div_text.split()) <= 5):  # Few words
+                    len(div_text.split()) <= 5 and  # Few words
+                    div_text not in [grammatical_info, pronunciation]):  # Not already extracted
                     meanings.append(div_text)
             
             # If still no meanings, fallback to full text parsing
