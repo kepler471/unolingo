@@ -254,7 +254,7 @@ class UserProgressDatabase:
             state_counts = {row[0]: row[1] for row in cursor.fetchall()}
             
             # Due cards
-            now = datetime.now().isoformat()
+            now = datetime.now(timezone.utc).isoformat()
             cursor = conn.execute("""
                 SELECT COUNT(*) FROM cards 
                 WHERE due <= ? AND state != 'New'
@@ -266,7 +266,7 @@ class UserProgressDatabase:
             max_rank = cursor.fetchone()[0] or 0
             
             # Recent reviews (last 7 days)
-            week_ago = (datetime.now() - timedelta(days=7)).isoformat()
+            week_ago = (datetime.now(timezone.utc) - timedelta(days=7)).isoformat()
             cursor = conn.execute("""
                 SELECT COUNT(*) FROM review_logs 
                 WHERE reviewed_at >= ?

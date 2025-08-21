@@ -122,7 +122,7 @@ class FlashCard:
             translation=data['translation'],
             direction=data['direction'],
             frequency_rank=data['frequency_rank'],
-            due=datetime.fromisoformat(data['due']),
+            due=datetime.fromisoformat(data['due']).replace(tzinfo=timezone.utc),
             stability=data['stability'],
             difficulty=data['difficulty'],
             elapsed_days=data['elapsed_days'],
@@ -130,7 +130,7 @@ class FlashCard:
             reps=data['reps'],
             lapses=data['lapses'],
             state=CardState(data['state']),
-            last_review=datetime.fromisoformat(data['last_review']) if data['last_review'] else None
+            last_review=datetime.fromisoformat(data['last_review']).replace(tzinfo=timezone.utc) if data['last_review'] else None
         )
     
     @classmethod
@@ -224,10 +224,10 @@ class ReviewLog:
             card_id=data['card_id'],
             rating=ReviewRating(data['rating']),
             state=CardState(data['state']),
-            due=datetime.fromisoformat(data['due']),
+            due=datetime.fromisoformat(data['due']).replace(tzinfo=timezone.utc),
             stability=data['stability'],
             difficulty=data['difficulty'],
             elapsed_days=data['elapsed_days'],
             scheduled_days=data['scheduled_days'],
-            reviewed_at=datetime.fromisoformat(data['reviewed_at'])
+            reviewed_at=datetime.fromisoformat(data['reviewed_at']).replace(tzinfo=timezone.utc)
         )

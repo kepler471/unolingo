@@ -51,7 +51,7 @@ class SpacedRepetitionService:
             difficulty=card.difficulty,
             elapsed_days=card.elapsed_days,
             scheduled_days=card.scheduled_days,
-            reviewed_at=datetime.now()
+            reviewed_at=datetime.now(timezone.utc)
         )
         
         return updated_card, review_log
