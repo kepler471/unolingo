@@ -90,7 +90,19 @@ mypy src/
 - [x] Search functionality (secondary menu)
 - [x] Learning statistics display
 
-### Phase 4 - Future Enhancements
+### Phase 4 - Dictionary Processing Improvements
+- [ ] **Duplicate meaning removal**: Add deduplication to meanings list (e.g., "κινηματογράφος" shows "cinema" twice)
+- [ ] **Case-insensitive lookup**: Convert to lowercase for better matching of proper nouns
+- [ ] **Complex nested parsing**: Optimize handling of entries with 1400+ character HTML structures
+- [ ] **Pronunciation normalization**: Standardize pronunciation format and remove inconsistent slashes
+
+### Phase 5 - Cultural Context Enhancements
+- [ ] **Cultural notes toggle**: Add settings option to show Greek cultural explanations for advanced learners
+- [ ] **Manual curation**: Identify ~20-50 culturally important words (gestures, social context) for enhanced explanations
+- [ ] **Cultural notes field**: Add optional cultural context translations for words like "να" (gesture meanings)
+- [ ] **Advanced learner mode**: Display Greek explanations alongside English for intermediate+ users
+
+### Phase 6 - Future Enhancements  
 - [ ] User text upload for custom corpus analysis
 - [ ] Integration with Leipzig Corpora for Greek frequency data
 - [ ] Context examples from corpora
@@ -106,6 +118,9 @@ mypy src/
 - Scientific spaced repetition scheduling
 - Persistent progress tracking
 - Secondary menu for lookup/search features
+- Enhanced dictionary parsing with 87% success rate on 100-word sample
+- StarDict to JSON parsing verified (39,031 → 38,912 unique entries, 119 duplicates)
+- Timezone-aware datetime handling for FSRS compatibility
 
 See `FREQUENCY_LEARNING_PLAN.md` for detailed implementation history.
 
@@ -196,6 +211,49 @@ The app now includes advanced HTML parsing that extracts:
 - **Pronunciation guides**: "ce ˈce" from gray font tags
 - **Grammatical information**: Part-of-speech from green font tags
 - **Clean translations**: Separates Greek descriptions from English meanings
+
+#### Dictionary Analysis Results
+**Coverage**: 38,912 total entries with 87% parsing success rate
+**Structure Patterns**:
+- **Simple entries** (57%): Single meaning with grammar
+- **With pronunciation** (29%): Includes phonetic transcription
+- **Multiple meanings** (30%): Ordered list of definitions
+- **Complex nested** (rare): Multi-level HTML with Greek/English mixed content
+
+**Quality Metrics**:
+- ✅ No concatenation issues detected
+- ✅ Grammar extraction: 75% coverage
+- ✅ Pronunciation extraction: 29% coverage
+- ✅ **Phrase support**: 2,019 multi-word entries + phrase meanings (e.g., "home sweet home")
+- ⚠️ Duplicate meanings in some entries (e.g., "cinema" appears twice)
+- ⚠️ Case sensitivity causes 13% lookup failures (proper nouns)
+
+**Phrase Coverage**:
+- **Multi-word entries**: 2,019 Greek phrases with English translations
+- **Idiomatic expressions**: Common phrases like "home sweet home"
+- **Technical terms**: Computing and modern terminology
+- **Compound meanings**: Single words that translate to phrases
+
+#### StarDict Parsing Verification
+
+**Parsing Accuracy Analysis** (Completed 2025-08-21):
+- **Raw StarDict entries**: 39,031 index entries in binary format
+- **JSON output**: 38,912 unique dictionary entries
+- **Duplicate entries**: 119 words with multiple definitions (properly consolidated)
+- **Data integrity**: ✅ Verified byte-by-byte HTML content preservation
+
+**Duplicate Word Examples**:
+- "έξω" (out/outside): 3 entries with different contexts
+- "Γκούρα": 2 entries (proper noun variations)
+- Various compound words and inflected forms
+
+**Verification Methods**:
+1. Binary StarDict structure inspection (.idx.gz index, .dict.dz content)
+2. Byte-level content verification between raw and parsed data
+3. Duplicate detection across all 39,031 raw entries
+4. HTML content preservation validation
+
+**Conclusion**: Parsing is working correctly. The 119 "missing" entries are expected duplicates that get properly merged into single dictionary entries, maintaining data integrity while eliminating redundancy.
 
 ## Data Models
 

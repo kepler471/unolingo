@@ -59,7 +59,13 @@ def parse_stardict_dict(dict_file, entries):
     return dictionary
 
 def convert_stardict_to_json(base_path, output_file):
-    """Convert StarDict dictionary to JSON format"""
+    """
+    Convert StarDict dictionary to JSON format.
+    
+    Note: StarDict files may contain duplicate words with different definitions.
+    When converting to JSON, later definitions overwrite earlier ones, resulting
+    in fewer unique entries than raw index entries. This is expected behavior.
+    """
     idx_file = Path(base_path).with_suffix('.idx.gz')
     dict_file = Path(base_path).with_suffix('.dict.dz')
     

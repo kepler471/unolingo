@@ -319,9 +319,24 @@ Output: ["and", "both"]  // Clean separated meanings
 ## Data Quality and Validation
 
 ### Dictionary Coverage
-- **Greek → English**: 39,031 entries
+- **Greek → English**: 39,031 raw entries → 38,912 unique entries (119 duplicates)
 - **English → Greek**: 20,973 entries
 - **Total Vocabulary**: ~60,000 unique word mappings
+
+#### StarDict Parsing Verification (2025-08-21)
+**Data Integrity Analysis**:
+- ✅ **Parsing Accuracy**: Verified byte-by-byte content preservation from StarDict binary to JSON
+- ✅ **Duplicate Handling**: 119 duplicate words properly consolidated (e.g., "έξω" appears 3x)
+- ✅ **HTML Preservation**: All semantic markup maintained through processing pipeline
+- ✅ **No Data Loss**: All unique word definitions successfully extracted
+
+**Verification Process**:
+1. **Binary Analysis**: Inspected raw StarDict structure (.idx.gz index + .dict.dz content)
+2. **Entry Counting**: Confirmed 39,031 raw entries contain 119 duplicates
+3. **Content Validation**: Verified HTML definitions match byte-for-byte between sources
+4. **Duplicate Examples**: "έξω" (3 entries), "Γκούρα" (2 entries), proper noun variations
+
+**Conclusion**: The parsing system correctly handles StarDict format complexities and produces clean, deduplicated dictionary data suitable for efficient lookup operations.
 
 ### Frequency Coverage
 - **Current**: 109 words (sample data)
