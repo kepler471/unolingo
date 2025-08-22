@@ -55,6 +55,58 @@ python main.py
 3. **Long-term Review**: Scientifically-scheduled reviews to prevent forgetting
 4. **Bidirectional Practice**: Test recognition and recall in both directions
 
+### How the FSRS Algorithm Works
+
+The app uses the **Free Spaced Repetition Scheduler (FSRS)** algorithm, which optimizes review timing based on memory research:
+
+#### Core Memory Model
+Each flashcard tracks three variables:
+- **Difficulty (D)**: How hard this card is for you personally (1-10 scale)
+- **Stability (S)**: How many days the memory will last at 90% recall strength  
+- **Retrievability (R)**: Current memory strength (0-1, where 1 = perfect recall)
+
+#### The Forgetting Curve
+```
+R(t) = (1 + t/(9*S))^(-1)
+```
+This formula models how memory naturally decays over time, predicting when you'll forget.
+
+#### Smart Interval Calculation
+When you rate a card, FSRS updates all variables:
+
+- **Again (1)**: Card becomes harder, stability drops significantly (~1 minute retry)
+- **Hard (2)**: Slight difficulty increase, modest stability gain (~5 minutes) 
+- **Good (3)**: Card becomes easier, normal stability increase (~10 minutes to days)
+- **Easy (4)**: Major difficulty decrease, big stability boost (~days to weeks)
+
+The next review interval equals the stability value, ensuring you review just as you're about to forget.
+
+#### Why This Works
+FSRS implements the **spacing effect** - reviewing at optimal intervals maximizes retention while minimizing study time. The algorithm adapts to your personal learning patterns, making difficult words appear more frequently while spacing out mastered vocabulary.
+
+### Smart Card Queue System
+
+The app uses a **dynamic priority queue** rather than pre-loading cards:
+
+#### Queue Priority Order
+1. **Overdue Reviews** (past due date) - most overdue shown first
+2. **Due Reviews** (due now) - sorted by due time  
+3. **New Cards** (never seen) - introduced in frequency order
+
+#### How It Works
+- **No Static Queue**: Cards are selected from database each time you need the next one
+- **Review Priority**: All due reviews must be completed before any new cards appear
+- **On-Demand Creation**: New cards are generated dynamically when no reviews are pending
+- **Immediate Re-Review**: "Again" cards are rescheduled for ~1 minute later in the same session
+
+#### Session Flow Example
+1. Start session → App checks for due reviews
+2. Complete all overdue/due cards → Then introduces next new word  
+3. Press "Again" on difficult card → Card reappears in ~1 minute
+4. All reviews completed → Next most frequent unlearned word appears
+
+This ensures you **never skip reviews** and that difficult words get the immediate repetition needed for learning.
+
 ### Enhanced Translations
 The app processes raw dictionary HTML to provide:
 - **Clean Primary Meanings**: "that, to, should" instead of concatenated text
