@@ -5,7 +5,7 @@ from pathlib import Path
 # Add src to path
 sys.path.insert(0, str(Path(__file__).parent))
 
-from src.app import GreekTutorApp
+from src.tui.app import GreekTutorApp
 
 
 def main():

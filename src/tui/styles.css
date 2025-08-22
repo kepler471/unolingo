@@ -1,0 +1,82 @@
+/* Greek Tutor Textual Styles */
+
+Screen {
+    background: $background;
+}
+
+Header {
+    dock: top;
+    height: 3;
+    background: $primary;
+    color: $text;
+}
+
+Footer {
+    dock: bottom;
+    height: 3;
+    background: $primary;
+    color: $text;
+}
+
+FlashcardDisplay {
+    height: 100%;
+    width: 100%;
+    padding: 2 4;
+    margin: 1 2;
+    content-align: center middle;
+    text-style: bold;
+    color: $text;
+    background: $surface;
+    border: thick $primary;
+}
+
+.greek-word {
+    color: $accent;
+    text-style: bold;
+}
+
+.english-word {
+    color: $success;
+    text-style: bold;
+}
+
+.answer-section {
+    border: solid $accent;
+    padding: 1 2;
+    margin: 1 0;
+    background: $surface-lighten-1;
+}
+
+.session-info {
+    padding: 1 2;
+    background: $surface-lighten-1;
+    border: solid $secondary;
+}
+
+.rating-options {
+    padding: 1 2;
+    background: $warning;
+    color: $text;
+    text-align: center;
+}
+
+/* Make ASCII art more readable */
+Static {
+    text-align: center;
+}
+
+/* Ensure good contrast for important text */
+.primary-text {
+    color: $primary;
+    text-style: bold;
+}
+
+.secondary-text {
+    color: $secondary;
+}
+
+.highlight {
+    background: $accent;
+    color: $text;
+    text-style: bold;
+}
