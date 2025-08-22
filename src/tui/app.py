@@ -20,8 +20,8 @@ class GreekTutorApp(App):
     """Main Textual application for Greek Tutor."""
 
     CSS_PATH = Path(__file__).parent / "styles.css"
-    TITLE = "Greek Tutor - Learn Greek with Spaced Repetition"
-    SUB_TITLE = "🏛️ Vocabulary Learning"
+    TITLE = ""
+    SUB_TITLE = ""
 
     BINDINGS = [
         ("space", "reveal_answer", "Reveal Answer"),
@@ -47,20 +47,19 @@ class GreekTutorApp(App):
 
         # UI state
         self.flashcard_widget = None
-        self.session_info_widget = None
         self.current_card_data: Optional[CardData] = None
+        self.header_widget = None
 
     def compose(self) -> ComposeResult:
         """Create the main layout."""
         yield Header(show_clock=True)
-        yield Static("Loading...", id="session-info", classes="session-info")
         yield FlashcardDisplay(id="flashcard")
         yield Footer()
 
     def on_mount(self) -> None:
         """Called when the app is mounted."""
         self.flashcard_widget = self.query_one("#flashcard", FlashcardDisplay)
-        self.session_info_widget = self.query_one("#session-info", Static)
+        self.header_widget = self.query_one(Header)
 
         # Show welcome title first
         self.show_welcome_title()
@@ -74,10 +73,10 @@ class GreekTutorApp(App):
         session_info = self.session_controller.get_session_info()
         card_data = self.session_controller.get_next_card()
         
-        # Update session info with current direction
+        # Update header with session info
         direction = card_data.card.direction if card_data else None
         session_text = self.session_formatter.format(session_info, direction)
-        self.session_info_widget.update(session_text)
+        self.update_header_text(session_text)
 
         if not card_data:
             no_cards_message = self.feedback_service.get_no_cards_message()
@@ -92,9 +91,9 @@ class GreekTutorApp(App):
         self.flashcard_widget.update_card(card_data.card, card_data.dict_entry)
 
     def update_session_info_with_welcome(self) -> None:
-        """Update session info with welcome message."""
+        """Update header with welcome message."""
         welcome_text = self.session_formatter.format_welcome()
-        self.session_info_widget.update(welcome_text)
+        self.update_header_text(welcome_text)
 
     def show_welcome_title(self) -> None:
         """Show ASCII art welcome title."""
@@ -180,3 +179,7 @@ class GreekTutorApp(App):
 
         # Let the event bubble up for other handlers
         event.prevent_default = False
+
+    def update_header_text(self, text: str) -> None:
+        """Update the header text."""
+        self.sub_title = text

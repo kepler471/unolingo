@@ -48,11 +48,6 @@ FlashcardDisplay {
     background: $surface-lighten-1;
 }
 
-.session-info {
-    padding: 1 2;
-    background: $surface-lighten-1;
-    border: solid $secondary;
-}
 
 .rating-options {
     padding: 1 2;
