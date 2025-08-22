@@ -5,6 +5,7 @@ from textual.reactive import reactive
 
 from src.models.flashcard import FlashCard
 from src.models.word import DictionaryEntry
+from src.ui.constants import CSS_CLASSES, FONTS, LEARNING_MESSAGES
 
 
 class FlashcardDisplay(Static):
@@ -46,9 +47,9 @@ class FlashcardDisplay(Static):
         
         # Determine styling based on direction (but don't show direction text)
         if self.card.direction == "greek_to_english":
-            word_class = "greek-word"
+            word_class = CSS_CLASSES["greek_word"]
         else:
-            word_class = "english-word"
+            word_class = CSS_CLASSES["english_word"]
         
         # Start directly with the word (no direction header)
         content = ""
@@ -60,11 +61,11 @@ class FlashcardDisplay(Static):
             # Use ASCII art for English words
             try:
                 if len(word) > 12:
-                    font = 'small'
+                    font = FONTS["small"]
                 elif len(word) > 8:
-                    font = 'standard'
+                    font = FONTS["standard"]
                 else:
-                    font = 'big'
+                    font = FONTS["big"]
                 
                 large_word = figlet_format(word, font=font)
                 content += f"[{word_class}]{large_word}[/{word_class}]\n"
@@ -80,7 +81,7 @@ class FlashcardDisplay(Static):
         if self.card.state.value != "New":
             content += f"[dim]State: {self.card.state.value}[/dim]\n"
         
-        content += f"\n[cyan]Press SPACE to reveal answer[/cyan]"
+        content += f"\n[cyan]{LEARNING_MESSAGES['reveal_prompt']}[/cyan]"
         
         self.update(content)
     
@@ -90,11 +91,11 @@ class FlashcardDisplay(Static):
         
         # Determine styling based on direction (but don't show direction text)
         if self.card.direction == "greek_to_english":
-            word_class = "greek-word"
-            answer_class = "english-word"
+            word_class = CSS_CLASSES["greek_word"]
+            answer_class = CSS_CLASSES["english_word"]
         else:
-            word_class = "english-word"
-            answer_class = "greek-word"
+            word_class = CSS_CLASSES["english_word"]
+            answer_class = CSS_CLASSES["greek_word"]
         
         # Start directly with the word (no direction header)
         content = ""
@@ -105,7 +106,7 @@ class FlashcardDisplay(Static):
         if is_ascii and len(word) <= 15:
             # Use smaller ASCII art for English words on answer side
             try:
-                font = 'small'  # Always use small font on answer side to fit more content
+                font = FONTS["small"]  # Always use small font on answer side to fit more content
                 large_word = figlet_format(word, font=font)
                 content += f"[{word_class}]{large_word}[/{word_class}]\n"
             except Exception:
@@ -139,6 +140,6 @@ class FlashcardDisplay(Static):
                 content += f"[magenta]Grammar:[/magenta] {self.dict_entry.grammatical_info}\n"
         
         content += f"\n[dim]Frequency #{self.card.frequency_rank}[/dim]\n\n"
-        content += "[cyan]Rate: [1] Again • [2] Hard • [3] Good • [4] Easy[/cyan]"
+        content += f"[cyan]{LEARNING_MESSAGES['rating_prompt']}[/cyan]"
         
         self.update(content)

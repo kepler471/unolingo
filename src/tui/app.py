@@ -8,14 +8,12 @@ from textual.reactive import reactive
 from textual import events
 from pyfiglet import figlet_format
 
-from src.data.dictionary import DictionaryManager
-from src.data.user_progress import UserProgressDatabase
-from src.services.lookup import LookupService
-from src.services.frequency_service import FrequencyVocabularyService
-from src.services.spaced_repetition import SpacedRepetitionService
-from src.services.card_queue import CardQueueService
-from src.models.flashcard import ReviewRating, FlashCard
+from src.controllers.learning_session import LearningSessionController, CardData
+from src.ui.formatters.session_info import SessionInfoFormatter
+from src.services.feedback import FeedbackService
+from src.models.flashcard import ReviewRating
 from src.tui.widgets.flashcard import FlashcardDisplay
+from src.ui.constants import WELCOME_MESSAGES, LEARNING_MESSAGES, FONTS
 
 
 class GreekTutorApp(App):
@@ -42,17 +40,15 @@ class GreekTutorApp(App):
     def __init__(self):
         super().__init__()
 
-        # Initialize all services (same as before)
-        self.dictionary_manager = DictionaryManager()
-        self.lookup_service = LookupService(self.dictionary_manager)
-        self.frequency_service = FrequencyVocabularyService()
-        self.db = UserProgressDatabase()
-        self.srs_service = SpacedRepetitionService()
-        self.card_queue = CardQueueService(self.db, self.dictionary_manager, self.frequency_service)
+        # Initialize controller and formatters
+        self.session_controller = LearningSessionController()
+        self.session_formatter = SessionInfoFormatter()
+        self.feedback_service = FeedbackService()
 
         # UI state
         self.flashcard_widget = None
         self.session_info_widget = None
+        self.current_card_data: Optional[CardData] = None
 
     def compose(self) -> ComposeResult:
         """Create the main layout."""
@@ -74,87 +70,60 @@ class GreekTutorApp(App):
 
     def load_next_card(self) -> None:
         """Load the next card for study."""
-        # Update session info
-        session_info = self.card_queue.get_session_info()
+        # Get session info and next card from controller
+        session_info = self.session_controller.get_session_info()
+        card_data = self.session_controller.get_next_card()
         
-        # Get next card
-        card = self.card_queue.get_next_card()
-        
-        # Pass the direction if we have a card
-        direction = card.direction if card else None
-        self.update_session_info(session_info, direction)
+        # Update session info with current direction
+        direction = card_data.card.direction if card_data else None
+        session_text = self.session_formatter.format(session_info, direction)
+        self.session_info_widget.update(session_text)
 
-        if not card:
-            self.flashcard_widget.update("🎉 No more cards available! You've learned all available words!")
+        if not card_data:
+            no_cards_message = self.feedback_service.get_no_cards_message()
+            self.flashcard_widget.update(no_cards_message)
             return
 
-        self.current_card = card
+        self.current_card_data = card_data
+        self.current_card = card_data.card  # For backward compatibility
         self.answer_revealed = False
 
-        # Get enhanced dictionary information
-        dict_entry = None
-        if card.direction == "greek_to_english":
-            dict_entry = self.dictionary_manager.lookup_greek(card.word)
-        else:
-            dict_entry = self.dictionary_manager.lookup_english(card.word)
-
         # Update the flashcard display
-        self.flashcard_widget.update_card(card, dict_entry)
+        self.flashcard_widget.update_card(card_data.card, card_data.dict_entry)
 
-    def update_session_info(self, session_info: dict, current_direction: Optional[str] = None) -> None:
-        """Update the session information display."""
-        info_text = "📚"
-        
-        # Add direction indicator at the start
-        if current_direction:
-            if current_direction == "greek_to_english":
-                info_text = "🇬🇷→🇬🇧"
-            else:
-                info_text = "🇬🇧→🇬🇷"
-            info_text += " • 📚"
-
-        if session_info['due_cards'] > 0:
-            info_text += f" • Reviews due: {session_info['due_cards']}"
-            if session_info['overdue_cards'] > 0:
-                info_text += f" ({session_info['overdue_cards']} overdue)"
-
-        info_text += f" • Learning word #{session_info['next_new_rank']}"
-
-        if session_info['max_frequency_rank'] > 0:
-            info_text += f" (highest: #{session_info['max_frequency_rank']})"
-
-        info_text += f" • Total cards: {session_info['total_cards']}"
-
-        self.session_info_widget.update(info_text)
+    def update_session_info_with_welcome(self) -> None:
+        """Update session info with welcome message."""
+        welcome_text = self.session_formatter.format_welcome()
+        self.session_info_widget.update(welcome_text)
 
     def show_welcome_title(self) -> None:
         """Show ASCII art welcome title."""
         try:
-            # Create ASCII art title
-            title_art = figlet_format("GREEK TUTOR", font='standard')
-            subtitle_art = figlet_format("Learn Greek!", font='small')
+            # Create ASCII art title using constants
+            title_art = figlet_format(WELCOME_MESSAGES["title"], font=FONTS["welcome_title"])
+            subtitle_art = figlet_format(WELCOME_MESSAGES["subtitle"], font=FONTS["welcome_subtitle"])
 
             welcome_content = f"[bold cyan]{title_art}[/bold cyan]\n"
             welcome_content += f"[green]{subtitle_art}[/green]\n\n"
-            welcome_content += "[yellow]🏛️ Master Greek vocabulary with spaced repetition[/yellow]\n"
-            welcome_content += "[dim]Loading your learning session...[/dim]"
+            welcome_content += f"[yellow]{WELCOME_MESSAGES['tagline']}[/yellow]\n"
+            welcome_content += f"[dim]{WELCOME_MESSAGES['loading']}[/dim]"
 
             self.flashcard_widget.update(welcome_content)
-            self.session_info_widget.update("Welcome to Greek Tutor! ✨")
+            self.update_session_info_with_welcome()
 
         except Exception:
             # Fallback if figlet fails
             welcome_content = "[bold cyan]🏛️ GREEK TUTOR 🏛️[/bold cyan]\n\n"
             welcome_content += "[green]Learn Greek vocabulary with spaced repetition![/green]\n\n"
-            welcome_content += "[dim]Loading your learning session...[/dim]"
+            welcome_content += f"[dim]{WELCOME_MESSAGES['loading']}[/dim]"
 
             self.flashcard_widget.update(welcome_content)
-            self.session_info_widget.update("Welcome to Greek Tutor! ✨")
+            self.update_session_info_with_welcome()
 
     # Action methods (called by key bindings)
     def action_reveal_answer(self) -> None:
         """Reveal the answer for the current card."""
-        if self.current_card and not self.answer_revealed:
+        if self.current_card_data and not self.answer_revealed:
             self.answer_revealed = True
             self.flashcard_widget.reveal_answer()
 
@@ -176,51 +145,26 @@ class GreekTutorApp(App):
 
     def rate_card(self, rating: ReviewRating) -> None:
         """Process a card rating and move to the next card."""
-        if not self.current_card or not self.answer_revealed:
+        if not self.current_card_data or not self.answer_revealed:
             return
 
-        # Process the review using the spaced repetition service
-        updated_card, review_log = self.srs_service.review_card(self.current_card, rating)
-
-        # Save to database
-        self.db.save_card(updated_card)
-        self.db.save_review_log(review_log)
-
-        # Update daily stats
-        today = datetime.now().strftime('%Y-%m-%d')
-        if self.current_card.state.value == 'New':
-            self.db.update_daily_stats(today, new_cards=1)
+        # Process the rating through the controller
+        result = self.session_controller.process_rating(self.current_card_data.card, rating)
+        
+        if result.success:
+            # Generate and show feedback
+            feedback_message = self.feedback_service.get_review_feedback(result.updated_card)
+            self.notify(feedback_message)
         else:
-            self.db.update_daily_stats(today, reviewed_cards=1)
-            if rating.value >= 3:  # Good or Easy
-                self.db.update_daily_stats(today, correct_reviews=1)
-
-        # Show brief feedback (optional - could be enhanced later)
-        from datetime import timezone
-        now = datetime.now(timezone.utc)
-        delta = updated_card.due - now
-
-        if delta.days == 0:
-            if delta.total_seconds() < 3600:
-                minutes = int(delta.total_seconds() / 60)
-                time_str = f"{minutes} minutes"
-            else:
-                hours = int(delta.total_seconds() / 3600)
-                time_str = f"{hours} hours"
-        elif delta.days == 1:
-            time_str = "tomorrow"
-        else:
-            time_str = f"{delta.days} days"
-
-        # Update the footer with review info briefly
-        self.notify(f"Next review in: {time_str}")
+            # Show error if something went wrong
+            self.notify(result.feedback_message)
 
         # Load next card
         self.load_next_card()
 
     def action_quit(self) -> None:
         """Quit the application."""
-        self.exit(message="Thank you for using Greek Tutor! Αντίο!")
+        self.exit(message=LEARNING_MESSAGES["goodbye"])
 
     # Event handlers
     def on_key(self, event: events.Key) -> None:
