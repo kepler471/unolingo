@@ -44,17 +44,14 @@ class FlashcardDisplay(Static):
         """Display the question side of the flashcard."""
         word = self.card.front_text
         
-        # Determine direction and styling
+        # Determine styling based on direction (but don't show direction text)
         if self.card.direction == "greek_to_english":
-            title = "🇬🇷 Greek → English"
             word_class = "greek-word"
         else:
-            title = "🇬🇧 English → Greek"
             word_class = "english-word"
         
-        # Start with the direction header that stays at the top
-        content = f"[bold cyan]{title}[/bold cyan]\n"
-        content += "─" * 50 + "\n\n"
+        # Start directly with the word (no direction header)
+        content = ""
         
         # Check if word contains only ASCII characters for figlet
         is_ascii = all(ord(char) < 128 for char in word)
@@ -91,19 +88,16 @@ class FlashcardDisplay(Static):
         """Display the answer side of the flashcard."""
         word = self.card.front_text
         
-        # Determine direction and styling
+        # Determine styling based on direction (but don't show direction text)
         if self.card.direction == "greek_to_english":
-            title = "🇬🇷 Greek → English"
             word_class = "greek-word"
             answer_class = "english-word"
         else:
-            title = "🇬🇧 English → Greek"
             word_class = "english-word"
             answer_class = "greek-word"
         
-        # Start with the same consistent header
-        content = f"[bold cyan]{title}[/bold cyan]\n"
-        content += "─" * 50 + "\n\n"
+        # Start directly with the word (no direction header)
+        content = ""
         
         # Check if word contains only ASCII characters for figlet
         is_ascii = all(ord(char) < 128 for char in word)

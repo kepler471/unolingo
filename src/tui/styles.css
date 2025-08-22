@@ -21,13 +21,14 @@ Footer {
 FlashcardDisplay {
     height: 100%;
     width: 100%;
-    padding: 2 4;
-    margin: 1 2;
-    content-align: center middle;
+    padding: 1 2;
+    margin: 0 1;
+    content-align: center top;
     text-style: bold;
     color: $text;
     background: $surface;
     border: thick $primary;
+    overflow-y: auto;
 }
 
 .greek-word {
