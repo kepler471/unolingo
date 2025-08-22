@@ -153,20 +153,8 @@ class GreekTextProcessor:
         return greek_chars / total_alpha_chars > 0.7
     
     def normalize_word(self, word: str) -> str:
-        """Normalize a Greek word (lowercase, remove accents)."""
-        # Convert to lowercase
-        word = word.lower()
-        
-        # Remove diacritics (Greek tonos/accents) for better grouping
-        word = ''.join(
-            c for c in unicodedata.normalize('NFD', word)
-            if unicodedata.category(c) != 'Mn'
-        )
-        
-        # Handle special cases
-        word = word.replace('ς', 'σ')  # Final sigma to regular sigma
-        
-        return word
+        """Normalize a Greek word (lowercase only, preserve accents and final sigma)."""
+        return word.lower()
     
     def tokenize(self, text: str, normalize: bool = True) -> List[str]:
         """
@@ -293,6 +281,65 @@ class CorpusAnalyzer:
                 continue
         
         combined_text = '\n'.join(all_text)
+        return self.analyze_text(combined_text, corpus_name)
+    
+    def analyze_leipzig_file(self, filepath: Path, corpus_name: Optional[str] = None) -> CorpusStats:
+        """
+        Analyze a Leipzig sentences file.
+        Leipzig format: one sentence per line, numbered format like "1	Sentence text."
+        
+        Args:
+            filepath: Path to Leipzig sentences file
+            corpus_name: Name for the corpus (defaults to filename)
+            
+        Returns:
+            CorpusStats object with frequency analysis
+        """
+        if not corpus_name:
+            corpus_name = f"leipzig_{filepath.stem}"
+        
+        print(f"Processing Leipzig corpus: {filepath}")
+        
+        sentences = []
+        line_count = 0
+        
+        try:
+            with open(filepath, 'r', encoding='utf-8') as f:
+                for line in f:
+                    line = line.strip()
+                    if not line:
+                        continue
+                    
+                    line_count += 1
+                    
+                    # Leipzig format: "number\tsentence"
+                    if '\t' in line:
+                        # Split on first tab only
+                        parts = line.split('\t', 1)
+                        if len(parts) == 2:
+                            sentence = parts[1]
+                            sentences.append(sentence)
+                    else:
+                        # Fallback: treat whole line as sentence
+                        sentences.append(line)
+                    
+                    # Progress indicator for large files
+                    if line_count % 10000 == 0:
+                        print(f"Processed {line_count} lines...")
+        
+        except Exception as e:
+            print(f"Error reading Leipzig file {filepath}: {e}")
+            return CorpusStats(
+                total_words=0,
+                unique_words=0,
+                corpus_name=corpus_name,
+                word_frequencies=[]
+            )
+        
+        print(f"Extracted {len(sentences)} sentences from {line_count} lines")
+        
+        # Combine all sentences and analyze
+        combined_text = '\n'.join(sentences)
         return self.analyze_text(combined_text, corpus_name)
     
     def create_sample_frequency_list(self) -> CorpusStats:
