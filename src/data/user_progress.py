@@ -3,6 +3,7 @@ User progress database management using SQLite.
 """
 
 import sqlite3
+import json
 from pathlib import Path
 from typing import List, Optional
 from datetime import datetime, timedelta, timezone
@@ -47,6 +48,7 @@ class UserProgressDatabase:
                     lapses INTEGER NOT NULL,
                     state TEXT NOT NULL,
                     last_review TEXT,
+                    context_examples TEXT DEFAULT '[]',
                     created_at TEXT DEFAULT CURRENT_TIMESTAMP
                 )
             """)
@@ -93,6 +95,13 @@ class UserProgressDatabase:
             conn.execute("CREATE INDEX IF NOT EXISTS idx_cards_state ON cards (state)")
             conn.execute("CREATE INDEX IF NOT EXISTS idx_review_logs_card ON review_logs (card_id)")
             conn.execute("CREATE INDEX IF NOT EXISTS idx_review_logs_date ON review_logs (reviewed_at)")
+            
+            # Migration: Add context_examples column if it doesn't exist
+            try:
+                conn.execute("ALTER TABLE cards ADD COLUMN context_examples TEXT DEFAULT '[]'")
+            except sqlite3.OperationalError:
+                # Column already exists, ignore
+                pass
     
     def save_card(self, card: FlashCard) -> None:
         """Save or update a flashcard."""

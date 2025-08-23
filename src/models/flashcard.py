@@ -2,10 +2,11 @@
 Flashcard models for spaced repetition learning.
 """
 
-from dataclasses import dataclass
+import json
+from dataclasses import dataclass, field
 from datetime import datetime, timezone
 from enum import Enum
-from typing import Literal, Optional
+from typing import Literal, Optional, List
 
 
 class CardState(Enum):
@@ -45,6 +46,7 @@ class FlashCard:
     lapses: int
     state: CardState
     last_review: Optional[datetime] = None
+    context_examples: List[dict] = field(default_factory=list)
     
     def __post_init__(self):
         """Ensure state is CardState enum."""
@@ -111,7 +113,8 @@ class FlashCard:
             'reps': self.reps,
             'lapses': self.lapses,
             'state': self.state.value,
-            'last_review': self.last_review.isoformat() if self.last_review else None
+            'last_review': self.last_review.isoformat() if self.last_review else None,
+            'context_examples': json.dumps(self.context_examples)
         }
     
     @classmethod
@@ -130,7 +133,8 @@ class FlashCard:
             reps=data['reps'],
             lapses=data['lapses'],
             state=CardState(data['state']),
-            last_review=datetime.fromisoformat(data['last_review']).replace(tzinfo=timezone.utc) if data['last_review'] else None
+            last_review=datetime.fromisoformat(data['last_review']).replace(tzinfo=timezone.utc) if data['last_review'] else None,
+            context_examples=json.loads(data.get('context_examples', '[]'))
         )
     
     @classmethod

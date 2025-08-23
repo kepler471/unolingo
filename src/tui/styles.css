@@ -18,6 +18,10 @@ Footer {
     color: $text;
 }
 
+Horizontal {
+    height: 100%;
+}
+
 FlashcardDisplay {
     height: 100%;
     width: 100%;
@@ -29,6 +33,14 @@ FlashcardDisplay {
     background: $surface;
     border: thick $primary;
     overflow-y: auto;
+}
+
+.flashcard-with-context {
+    width: 70%;
+}
+
+.flashcard-full-width {
+    width: 100%;
 }
 
 .greek-word {
@@ -76,3 +88,25 @@ Static {
     color: $text;
     text-style: bold;
 }
+
+/* Context Panel Styles */
+ContextPanel {
+    height: 100%;
+    width: 30%;
+    padding: 1 2;
+    margin: 0 1;
+    color: $text;
+    background: $surface;
+    border: solid $secondary;
+    overflow-y: auto;
+}
+
+.context-panel-hidden {
+    display: none;
+}
+
+.context-panel-visible {
+    display: block;
+}
+
+/* Dynamic width adjustment will be handled by the context panel visibility */

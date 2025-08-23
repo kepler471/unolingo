@@ -4,6 +4,7 @@ from datetime import datetime
 
 from textual.app import App, ComposeResult
 from textual.widgets import Header, Footer, Static, Label
+from textual.containers import Horizontal
 from textual.reactive import reactive
 from textual import events
 from pyfiglet import figlet_format
@@ -13,6 +14,8 @@ from src.ui.formatters.session_info import SessionInfoFormatter
 from src.services.feedback import FeedbackService
 from src.models.flashcard import ReviewRating
 from src.tui.widgets.flashcard import FlashcardDisplay
+from src.tui.widgets.context_panel import ContextPanel
+from src.services.context_extractor import ContextExtractor
 from src.ui.constants import WELCOME_MESSAGES, LEARNING_MESSAGES, FONTS
 
 
@@ -29,6 +32,7 @@ class GreekTutorApp(App):
         ("2", "rate_hard", "Hard"),
         ("3", "rate_good", "Good"),
         ("4", "rate_easy", "Easy"),
+        ("c", "toggle_context", "Context"),
         ("q", "quit", "Quit"),
         ("ctrl+c", "quit", "Quit"),
     ]
@@ -44,22 +48,33 @@ class GreekTutorApp(App):
         self.session_controller = LearningSessionController()
         self.session_formatter = SessionInfoFormatter()
         self.feedback_service = FeedbackService()
+        self.context_extractor = ContextExtractor()
 
         # UI state
         self.flashcard_widget = None
+        self.context_panel_widget = None
         self.current_card_data: Optional[CardData] = None
         self.header_widget = None
 
     def compose(self) -> ComposeResult:
         """Create the main layout."""
         yield Header(show_clock=True)
-        yield FlashcardDisplay(id="flashcard")
+        with Horizontal():
+            yield FlashcardDisplay(id="flashcard")
+            yield ContextPanel(id="context-panel")
         yield Footer()
 
     def on_mount(self) -> None:
         """Called when the app is mounted."""
         self.flashcard_widget = self.query_one("#flashcard", FlashcardDisplay)
+        self.context_panel_widget = self.query_one("#context-panel", ContextPanel)
         self.header_widget = self.query_one(Header)
+
+        # Initialize flashcard width (context panel starts hidden)
+        self.flashcard_widget.add_class("flashcard-full-width")
+
+        # Load context extractor in background thread
+        self.run_worker(self.context_extractor.load_corpus_index, thread=True)
 
         # Show welcome title first
         self.show_welcome_title()
@@ -89,6 +104,9 @@ class GreekTutorApp(App):
 
         # Update the flashcard display
         self.flashcard_widget.update_card(card_data.card, card_data.dict_entry)
+        
+        # Load context examples for the current word
+        self.load_context_examples(card_data.card)
 
     def update_session_info_with_welcome(self) -> None:
         """Update header with welcome message."""
@@ -142,6 +160,18 @@ class GreekTutorApp(App):
         """Rate the current card as 'Easy'."""
         self.rate_card(ReviewRating.EASY)
 
+    def action_toggle_context(self) -> None:
+        """Toggle the context examples panel."""
+        if self.context_panel_widget:
+            self.context_panel_widget.toggle_visibility()
+            # Adjust flashcard width based on panel visibility
+            if self.context_panel_widget.showing:
+                self.flashcard_widget.add_class("flashcard-with-context")
+                self.flashcard_widget.remove_class("flashcard-full-width")
+            else:
+                self.flashcard_widget.add_class("flashcard-full-width") 
+                self.flashcard_widget.remove_class("flashcard-with-context")
+
     def rate_card(self, rating: ReviewRating) -> None:
         """Process a card rating and move to the next card."""
         if not self.current_card_data or not self.answer_revealed:
@@ -183,3 +213,17 @@ class GreekTutorApp(App):
     def update_header_text(self, text: str) -> None:
         """Update the header text."""
         self.sub_title = text
+
+    def load_context_examples(self, card) -> None:
+        """Load context examples for the current card."""
+        if not self.context_panel_widget:
+            return
+        
+        # Get the word to look up (always the Greek word)
+        greek_word = card.word
+        
+        # Get context examples
+        examples = self.context_extractor.get_context_examples(greek_word, max_examples=3)
+        
+        # Update the context panel
+        self.context_panel_widget.update_examples(greek_word, examples)
