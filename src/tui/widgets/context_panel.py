@@ -59,8 +59,8 @@ class ContextPanel(Static):
             content += "[dim]No examples found[/dim]"
         else:
             for i, example in enumerate(self.examples, 1):
-                # Truncate very long sentences
-                sentence = example.highlighted_sentence
+                # Use original sentence and apply highlighting safely
+                sentence = example.sentence
                 if len(sentence) > 120:
                     # Find a good breaking point
                     break_point = sentence.find(' ', 100)
@@ -69,10 +69,24 @@ class ContextPanel(Static):
                     else:
                         sentence = sentence[:120] + "..."
                 
-                content += f"[bold]{i}.[/bold] {sentence}\n\n"
+                # Apply highlighting to the truncated sentence
+                highlighted = self._safe_highlight_word(sentence, self.current_word)
+                content += f"[bold]{i}.[/bold] {highlighted}\n\n"
         
         content += "[dim]Press [c] to hide[/dim]"
         self.update(content)
+    
+    def _safe_highlight_word(self, sentence: str, word: str) -> str:
+        """Safely highlight word in sentence without breaking markup."""
+        import re
+        
+        # Find all occurrences of the word (case-insensitive)
+        pattern = re.compile(re.escape(word), re.IGNORECASE)
+        
+        # Replace with highlighted version
+        highlighted = pattern.sub(lambda m: f"[bold yellow]{m.group()}[/bold yellow]", sentence)
+        
+        return highlighted
     
     def watch_showing(self, showing: bool) -> None:
         """React to visibility changes."""
