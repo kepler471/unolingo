@@ -342,6 +342,88 @@ class CorpusAnalyzer:
         combined_text = '\n'.join(sentences)
         return self.analyze_text(combined_text, corpus_name)
     
+    def analyze_opus_file(self, filepath: Path, corpus_name: Optional[str] = None) -> CorpusStats:
+        """
+        Analyze an OPUS OpenSubtitles processed file.
+        OPUS format: one sentence per line (already processed from XML).
+        
+        Args:
+            filepath: Path to processed OPUS file
+            corpus_name: Name for the corpus (defaults to filename)
+            
+        Returns:
+            CorpusStats object with frequency analysis
+        """
+        if not corpus_name:
+            corpus_name = f"opus_{filepath.stem}"
+        
+        print(f"Processing OPUS corpus: {filepath}")
+        
+        sentences = []
+        line_count = 0
+        
+        try:
+            with open(filepath, 'r', encoding='utf-8') as f:
+                for line in f:
+                    line = line.strip()
+                    if not line:
+                        continue
+                    
+                    line_count += 1
+                    
+                    # OPUS processed format: one sentence per line
+                    # Additional cleaning for subtitle artifacts
+                    cleaned_sentence = self._clean_opus_sentence(line)
+                    if cleaned_sentence:
+                        sentences.append(cleaned_sentence)
+                    
+                    # Progress indicator for large files
+                    if line_count % 10000 == 0:
+                        print(f"Processed {line_count} lines...")
+        
+        except Exception as e:
+            print(f"Error reading OPUS file {filepath}: {e}")
+            return CorpusStats(
+                total_words=0,
+                unique_words=0,
+                corpus_name=corpus_name,
+                word_frequencies=[]
+            )
+        
+        print(f"Extracted {len(sentences)} valid sentences from {line_count} lines")
+        
+        # Combine all sentences and analyze
+        combined_text = '\n'.join(sentences)
+        return self.analyze_text(combined_text, corpus_name)
+    
+    def _clean_opus_sentence(self, sentence: str) -> str:
+        """Additional cleaning for OPUS subtitle sentences."""
+        # Remove any remaining subtitle artifacts
+        import re
+        
+        # Remove double quotes that often wrap subtitle text
+        sentence = sentence.strip('"\'')
+        
+        # Remove parenthetical expressions that might be sound effects
+        sentence = re.sub(r'\([^)]*\)', '', sentence)
+        
+        # Remove square brackets (often contain non-speech info)
+        sentence = re.sub(r'\[[^\]]*\]', '', sentence)
+        
+        # Clean up extra whitespace
+        sentence = re.sub(r'\s+', ' ', sentence).strip()
+        
+        # Filter very short sentences or non-Greek content
+        if len(sentence) < 5:
+            return ""
+        
+        # Check if it contains reasonable Greek content
+        greek_chars = sum(1 for c in sentence if 0x0370 <= ord(c) <= 0x03FF or 0x1F00 <= ord(c) <= 0x1FFF)
+        if greek_chars < len(sentence) * 0.3:  # At least 30% Greek characters
+            return ""
+        
+        return sentence
+    
     def create_sample_frequency_list(self) -> CorpusStats:
         """
         Create a sample frequency list based on common Greek words.

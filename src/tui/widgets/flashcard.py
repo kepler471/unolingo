@@ -1,10 +1,11 @@
-from typing import Optional
+from typing import Optional, List
 from pyfiglet import figlet_format
 from textual.widgets import Static
 from textual.reactive import reactive
 
 from src.models.flashcard import FlashCard
 from src.models.word import DictionaryEntry
+from src.services.context_extractor import ContextExample
 from src.ui.constants import CSS_CLASSES, FONTS, LEARNING_MESSAGES
 
 
@@ -17,11 +18,13 @@ class FlashcardDisplay(Static):
         super().__init__(**kwargs)
         self.card: Optional[FlashCard] = None
         self.dict_entry: Optional[DictionaryEntry] = None
+        self.context_examples: List[ContextExample] = []
     
-    def update_card(self, card: FlashCard, dict_entry: Optional[DictionaryEntry] = None) -> None:
-        """Update the displayed card and optionally its dictionary entry."""
+    def update_card(self, card: FlashCard, dict_entry: Optional[DictionaryEntry] = None, context_examples: List[ContextExample] = None) -> None:
+        """Update the displayed card and optionally its dictionary entry and context examples."""
         self.card = card
         self.dict_entry = dict_entry
+        self.context_examples = context_examples or []
         self.showing_answer = False
         self.refresh_display()
     
@@ -139,7 +142,23 @@ class FlashcardDisplay(Static):
             if self.dict_entry.grammatical_info:
                 content += f"[magenta]Grammar:[/magenta] {self.dict_entry.grammatical_info}\n"
         
-        content += f"\n[dim]Frequency #{self.card.frequency_rank}[/dim]\n\n"
+        content += f"\n[dim]Frequency #{self.card.frequency_rank}[/dim]\n"
+        
+        # Show context examples with translations if available
+        if self.context_examples:
+            content += "\n" + "─" * 50 + "\n\n"
+            content += "[bold cyan]Context Examples:[/bold cyan]\n\n"
+            
+            for i, example in enumerate(self.context_examples[:3], 1):
+                # Show the Greek sentence with highlighted word
+                content += f"[bold]{i}.[/bold] {example.highlighted_sentence}\n"
+                
+                # Show English translation if available
+                if example.translation:
+                    content += f"   [dim]→ {example.translation}[/dim]\n\n"
+                else:
+                    content += "\n"
+        
         content += f"[cyan]{LEARNING_MESSAGES['rating_prompt']}[/cyan]"
         
         self.update(content)

@@ -16,6 +16,7 @@ from src.models.flashcard import ReviewRating
 from src.tui.widgets.flashcard import FlashcardDisplay
 from src.tui.widgets.context_panel import ContextPanel
 from src.services.context_extractor import ContextExtractor
+from src.services.parallel_context_extractor import ParallelContextExtractor
 from src.ui.constants import WELCOME_MESSAGES, LEARNING_MESSAGES, FONTS
 
 
@@ -49,6 +50,7 @@ class GreekTutorApp(App):
         self.session_formatter = SessionInfoFormatter()
         self.feedback_service = FeedbackService()
         self.context_extractor = ContextExtractor()
+        self.parallel_context_extractor = ParallelContextExtractor()
 
         # UI state
         self.flashcard_widget = None
@@ -73,8 +75,10 @@ class GreekTutorApp(App):
         # Initialize flashcard width (context panel starts hidden)
         self.flashcard_widget.add_class("flashcard-full-width")
 
-        # Load context extractor in background thread
+        # Load context extractors in background thread
         self.run_worker(self.context_extractor.load_corpus_index, thread=True)
+        if self.parallel_context_extractor.is_available():
+            self.run_worker(self.parallel_context_extractor.load_parallel_corpus_index, thread=True)
 
         # Show welcome title first
         self.show_welcome_title()
@@ -102,10 +106,13 @@ class GreekTutorApp(App):
         self.current_card = card_data.card  # For backward compatibility
         self.answer_revealed = False
 
-        # Update the flashcard display
-        self.flashcard_widget.update_card(card_data.card, card_data.dict_entry)
+        # Load context examples for the current word (before updating flashcard)
+        context_examples = self.get_context_examples_for_card(card_data.card)
         
-        # Load context examples for the current word
+        # Update the flashcard display with context examples
+        self.flashcard_widget.update_card(card_data.card, card_data.dict_entry, context_examples)
+        
+        # Also update the context panel (for 'c' key toggle)
         self.load_context_examples(card_data.card)
 
     def update_session_info_with_welcome(self) -> None:
@@ -214,15 +221,29 @@ class GreekTutorApp(App):
         """Update the header text."""
         self.sub_title = text
 
+    def get_context_examples_for_card(self, card):
+        """Get context examples for the flashcard display (prefer parallel with translations)."""
+        # Get the word to look up (always the Greek word)
+        greek_word = card.word
+        
+        # Try parallel context first (with translations)
+        if self.parallel_context_extractor.is_available():
+            parallel_examples = self.parallel_context_extractor.get_parallel_context_examples(greek_word, max_examples=3)
+            if parallel_examples:
+                return parallel_examples
+        
+        # Fallback to regular context examples (no translations)
+        return self.context_extractor.get_context_examples(greek_word, max_examples=3)
+    
     def load_context_examples(self, card) -> None:
-        """Load context examples for the current card."""
+        """Load context examples for the context panel (side panel toggled with 'c')."""
         if not self.context_panel_widget:
             return
         
         # Get the word to look up (always the Greek word)
         greek_word = card.word
         
-        # Get context examples
+        # For context panel, use regular context extractor (this is for the side panel)
         examples = self.context_extractor.get_context_examples(greek_word, max_examples=3)
         
         # Update the context panel

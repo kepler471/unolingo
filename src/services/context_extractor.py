@@ -16,12 +16,14 @@ class ContextExample:
     sentence: str
     highlighted_sentence: str  # With target word highlighted
     source: str = "leipzig"
+    translation: Optional[str] = None  # English translation (for parallel corpora)
     
     def to_dict(self) -> dict:
         return {
             'sentence': self.sentence,
             'highlighted_sentence': self.highlighted_sentence,
-            'source': self.source
+            'source': self.source,
+            'translation': self.translation
         }
     
     @classmethod
@@ -29,7 +31,8 @@ class ContextExample:
         return cls(
             sentence=data['sentence'],
             highlighted_sentence=data['highlighted_sentence'],
-            source=data.get('source', 'leipzig')
+            source=data.get('source', 'leipzig'),
+            translation=data.get('translation')
         )
 
 
