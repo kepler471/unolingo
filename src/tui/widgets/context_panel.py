@@ -2,6 +2,7 @@
 Context panel widget for displaying usage examples from corpus.
 """
 
+import re
 from typing import List, Optional
 from textual.widgets import Static
 from textual.reactive import reactive
@@ -71,14 +72,23 @@ class ContextPanel(Static):
                 
                 # Apply highlighting to the truncated sentence
                 highlighted = self._safe_highlight_word(sentence, self.current_word)
-                content += f"[bold]{i}.[/bold] {highlighted}\n\n"
+                content += f"[bold]{i}.[/bold] {highlighted}\n"
+                
+                # Show English translation if available
+                if example.translation:
+                    # Truncate translation if too long
+                    translation = example.translation
+                    if len(translation) > 100:
+                        translation = translation[:97] + "..."
+                    content += f"   [dim]→ {translation}[/dim]\n\n"
+                else:
+                    content += "\n"
         
         content += "[dim]Press [c] to hide[/dim]"
         self.update(content)
     
     def _safe_highlight_word(self, sentence: str, word: str) -> str:
         """Safely highlight word in sentence without breaking markup."""
-        import re
         
         # Find all occurrences of the word (case-insensitive)
         pattern = re.compile(re.escape(word), re.IGNORECASE)

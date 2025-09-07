@@ -520,7 +520,7 @@ class OpenSubtitlesDownloader:
                     english_sentence = english_lines[i].strip()
                     
                     # Clean and validate both sentences
-                    greek_cleaned = self._clean_opus_sentence(greek_sentence)
+                    greek_cleaned = self._clean_subtitle_text(greek_sentence)
                     english_cleaned = english_sentence.strip()
                     
                     # Skip if either sentence is too short or invalid
